@@ -1,0 +1,21 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export default function Home() {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let dispose: (() => void) | undefined;
+
+    void import("./b2badmin-app").then(({ mountB2BAdmin }) => {
+      if (hostRef.current) {
+        dispose = mountB2BAdmin(hostRef.current);
+      }
+    });
+
+    return () => dispose?.();
+  }, []);
+
+  return <div ref={hostRef} id="b2badmin-root" />;
+}

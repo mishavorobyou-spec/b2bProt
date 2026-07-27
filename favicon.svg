@@ -1,0 +1,2158 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-nocheck -- Ant Design Vue's overloaded component types do not model
+// programmatic h() render trees reliably; runtime props remain validated.
+import {
+  computed,
+  createApp,
+  defineComponent,
+  h,
+  ref,
+} from "vue";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Checkbox,
+  ConfigProvider,
+  DatePicker,
+  Drawer,
+  Empty,
+  Input,
+  InputNumber,
+  Modal,
+  Radio,
+  Select,
+  Spin,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  Tooltip,
+  notification,
+} from "ant-design-vue";
+import {
+  ArrowLeftOutlined,
+  BookOutlined,
+  CalendarOutlined,
+  CaretDownFilled,
+  CheckCircleOutlined,
+  CloseOutlined,
+  CopyOutlined,
+  CustomerServiceOutlined,
+  DeleteOutlined,
+  DownOutlined,
+  EditOutlined,
+  EnvironmentOutlined,
+  FieldTimeOutlined,
+  GlobalOutlined,
+  InfoCircleOutlined,
+  KeyOutlined,
+  LayoutOutlined,
+  LockOutlined,
+  LogoutOutlined,
+  PictureOutlined,
+  ReadOutlined,
+  SearchOutlined,
+  SettingOutlined,
+  StopOutlined,
+  ToolOutlined,
+  TranslationOutlined,
+  UserOutlined,
+} from "@ant-design/icons-vue";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/600.css";
+import "ant-design-vue/dist/reset.css";
+
+type Repository = "main" | "test";
+type SearchState = "empty" | "loading" | "eligible" | "not-found" | "code";
+type AccountType = "regular" | "payment";
+type ContactStatus = "empty" | "editing" | "saved" | "active";
+type ModalType = "message" | "template" | "delete-phone" | "delete-email" | null;
+type MessageTemplate = {
+  id: string;
+  title: string;
+  text: string;
+};
+
+const GUIDE_ITEMS = [
+  {
+    title: "Общий обзор сервиса руководств",
+    text: "Общий обзор сервиса руководств. Сервис руководств предназначен для создания, хранения",
+  },
+  {
+    title: "Работа с руководствами",
+    text: "Работа с руководствами. Эта статья описывает, как создавать, редактировать и управлять руководствами, а также обновлять их содержимое.",
+  },
+  {
+    title: "Интеграция с приложениями",
+    text: "Интеграция с приложениями. Сервис руководств может быть интегрирован в ваши приложения",
+  },
+];
+
+const MAIN_REPOSITORY_SCENARIOS = [
+  {
+    description: "Пользователь существует — перейдите к его профилю.",
+    accountTypeLabel: "Обычный тестовый",
+    code: "12345",
+  },
+  {
+    description: "Пользователь существует — перейдите к его профилю.",
+    accountTypeLabel: "Платежный тестовый",
+    code: "32154",
+  },
+  {
+    description:
+      "Пользователь не найден. Его можно добавить в тестовый репозиторий",
+    code: "12312",
+  },
+  {
+    description: "Такого пользователя нет в системе — отображается ошибка",
+    code: "12311",
+  },
+];
+
+const TEST_REPOSITORY_SCENARIOS = [
+  {
+    description: "Пользователь существует — перейдите к его профилю.",
+    accountTypeLabel: "Обычный тестовый",
+    code: "12345",
+  },
+  {
+    description: "Пользователь существует — перейдите к его профилю.",
+    accountTypeLabel: "Платежный тестовый",
+    code: "32154",
+  },
+  {
+    description: "Такого пользователя нет в системе — отображается ошибка",
+    code: "12311",
+  },
+];
+
+const menuItems = [
+  { label: "Панель управления", icon: SettingOutlined, expandable: true },
+  { label: "Аудит", icon: FieldTimeOutlined },
+  { label: "SEO", icon: GlobalOutlined },
+  { label: "Журнал изменений", icon: ReadOutlined },
+  { label: "Переводы", icon: TranslationOutlined },
+  { label: "Блокировка спорта", icon: StopOutlined },
+  { label: "Карта блокировок", icon: EnvironmentOutlined },
+  { label: "Тестирование и отладка", icon: ToolOutlined },
+  { label: "Шаблоны маркетов", icon: LayoutOutlined },
+  { label: "Удаленный конфиг", icon: KeyOutlined },
+  { label: "Управление статикой", icon: CalendarOutlined },
+  { label: "Управление изображениями", icon: PictureOutlined },
+  { label: "Киберспорт", icon: CustomerServiceOutlined },
+  { label: "Управление мануалами", icon: BookOutlined },
+  { label: "Тестовые аккаунты", icon: UserOutlined, active: true },
+];
+
+const B2BAdmin = defineComponent({
+  name: "B2BAdmin",
+  setup() {
+    const repository = ref<Repository>("main");
+    const query = ref("");
+    const searchState = ref<SearchState>("empty");
+    const accountType = ref<AccountType | null>(null);
+    const activeTab = ref("balance");
+    const activeLog = ref("money");
+    const code = ref("");
+    const codeError = ref("");
+    const drawerOpen = ref(false);
+    const guideQuery = ref("");
+    const activeModal = ref<ModalType>(null);
+    const messageTitle = ref("");
+    const messageText = ref("");
+    const selectedTemplate = ref<string | undefined>();
+    const templateTitle = ref("");
+    const templateText = ref("");
+    const editingTemplateId = ref<string | null>(null);
+    const nextTemplateId = ref(3);
+    const profileEditing = ref(false);
+    const vip = ref(true);
+    const twoFactor = ref(false);
+    const newPlaceCheck = ref(false);
+    const hideGraySections = ref(false);
+    const autoTester = ref(false);
+    const trips = ref<string[]>([]);
+    const socials = ref(["Facebook", "VK"]);
+    const phone = ref("");
+    const email = ref("");
+    const phoneError = ref("");
+    const emailError = ref("");
+    const phoneStatus = ref<ContactStatus>("empty");
+    const emailStatus = ref<ContactStatus>("empty");
+    const softwareMode = ref("open");
+    const providers = ref<string[]>([]);
+    const amount = ref<number | null>(null);
+    const promoAmount = ref<number | null>(null);
+    const bonusAmount = ref<number | null>(null);
+    const promotionId = ref("");
+    const promotionFound = ref(false);
+    const promotionJoined = ref(false);
+    const tickets = ref<number | null>(null);
+    const selectedBalanceAccount = ref("balance-rub");
+    const selectedBonusAccount = ref("bonus-eur");
+    const balanceValues = ref<Record<string, number>>({
+      "balance-rub": 152148.96,
+      "balance-eur": 12304.96,
+      "balance-usd": 6498,
+    });
+    const bonusValues = ref<Record<string, number>>({
+      "bonus-eur": 0,
+      "bonus-xbet": 150,
+      "bonus-welcome": 30,
+      "bonus-welcome-2": 4000,
+      "bonus-welcome-3": 45635,
+      "bonus-first-usd": 300,
+      "bonus-first-rub": 0,
+      "bonus-first-rub-2": 0,
+      "bonus-locked": 0,
+    });
+    const promoValues = ref<Record<string, number>>({
+      "promo-points": 800,
+    });
+    const messageTemplates = ref<MessageTemplate[]>([
+      {
+        id: "template-1",
+        title: "Name1",
+        text: "Данное сообщение является тестовым. Пожалуйста, не отвечайте на него.",
+      },
+      {
+        id: "template-2",
+        title: "Name2",
+        text: "Данное сообщение является тестовым. Пожалуйста, не отвечайте на него.",
+      },
+    ]);
+    const openTemplates = ref<string[]>(["template-1"]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const filteredGuides = computed(() =>
+      GUIDE_ITEMS.filter((item) =>
+        `${item.title} ${item.text}`
+          .toLowerCase()
+          .includes(guideQuery.value.trim().toLowerCase()),
+      ),
+    );
+
+    const notify = (
+      type: "success" | "warning" | "error",
+      description: string,
+    ) => {
+      notification[type]({
+        message:
+          type === "success"
+            ? "Успешно"
+            : type === "warning"
+              ? "Предупреждение"
+              : "Ошибка",
+        description,
+        placement: "topRight",
+      });
+    };
+
+    const resetSearch = () => {
+      if (timer) clearTimeout(timer);
+      searchState.value = "empty";
+      accountType.value = null;
+      query.value = "";
+      code.value = "";
+      codeError.value = "";
+      activeTab.value = "balance";
+      phone.value = "";
+      email.value = "";
+      phoneError.value = "";
+      emailError.value = "";
+      phoneStatus.value = "empty";
+      emailStatus.value = "empty";
+    };
+
+    const changeRepository = (event: { target: { value?: unknown } }) => {
+      const value = event.target.value;
+      if (value !== "main" && value !== "test") return;
+      repository.value = value;
+      resetSearch();
+    };
+
+    const search = () => {
+      const id = query.value.trim();
+      if (!id) {
+        notify("warning", "Введите ID пользователя");
+        return;
+      }
+      searchState.value = "loading";
+      timer = setTimeout(() => {
+        if (repository.value === "test") {
+          if (id === "12345") {
+            accountType.value = "regular";
+            activeTab.value = "balance";
+          } else if (id === "32154") {
+            accountType.value = "payment";
+            activeTab.value = "general";
+          } else {
+            searchState.value = "not-found";
+          }
+          return;
+        }
+
+        if (id === "12345") {
+          accountType.value = "regular";
+          activeTab.value = "balance";
+        } else if (id === "32154") {
+          accountType.value = "payment";
+          activeTab.value = "general";
+        } else {
+          searchState.value = id === "12312" ? "eligible" : "not-found";
+        }
+      }, 450);
+    };
+
+    const copyText = async (value: string) => {
+      try {
+        await navigator.clipboard.writeText(value);
+        notify("success", "Значение скопировано");
+      } catch {
+        notify("warning", "Скопируйте значение вручную");
+      }
+    };
+
+    const confirmCode = () => {
+      if (!/^\d{5}$/.test(code.value)) {
+        codeError.value = "Введите 5 цифр";
+        return;
+      }
+      notify("success", `Аккаунт ${query.value} сделан тестовым`);
+      accountType.value = "regular";
+      activeTab.value = "balance";
+      searchState.value = "empty";
+    };
+
+    const info = (title: string) =>
+      h(
+        Tooltip,
+        { title, placement: "top", mouseEnterDelay: 0.15 },
+        {
+          default: () =>
+            h(InfoCircleOutlined, {
+              class: "info-icon",
+              "aria-label": title,
+            }),
+        },
+      );
+
+    const sidebar = () =>
+      h("aside", { class: "sidebar", "aria-label": "Основная навигация" }, [
+        h("div", { class: "sidebar-header" }, [
+          h("div", { class: "brand" }, [
+            h("img", {
+              src: "/assets/techadmin-logo.png",
+              class: "brand-logo",
+              alt: "TECHADMIN",
+              width: 184,
+              height: 25,
+            }),
+          ]),
+          h(
+            Button,
+            {
+              type: "text",
+              class: "sidebar-collapse",
+              "aria-label": "Свернуть меню",
+            },
+            { icon: () => h(ArrowLeftOutlined) },
+          ),
+        ]),
+        h("div", { class: "sidebar-menu" }, [
+          h("div", { class: "menu-heading" }, [
+            h("strong", "Технические приложения"),
+            h(
+              Button,
+              {
+                type: "text",
+                size: "small",
+                class: "menu-search",
+                "aria-label": "Поиск по приложениям",
+              },
+              { icon: () => h(SearchOutlined) },
+            ),
+          ]),
+          h(
+            "nav",
+            { class: "nav-list" },
+            menuItems.map((item) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: ["nav-item", item.active && "active"],
+                  "aria-current": item.active ? "page" : undefined,
+                },
+                [
+                  h(item.icon),
+                  h("span", item.label),
+                  item.expandable ? h(DownOutlined, { class: "nav-chevron" }) : null,
+                ],
+              ),
+            ),
+          ),
+        ]),
+        h("div", { class: "sidebar-footer" }, [
+          h("div", { class: "profile-row" }, [
+            h(Avatar, { size: 32 }, { icon: () => h(UserOutlined) }),
+            h("div", { class: "profile-copy" }, [
+              h("strong", "Иван Иванов"),
+              h("span", "ivan@mail.com"),
+            ]),
+            h("div", { class: "profile-actions" }, [
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "language-button",
+                  "aria-label": "Выбрать язык",
+                },
+                [
+                  h("span", { class: "language-flag", "aria-hidden": "true" }, "🇷🇺"),
+                  h(DownOutlined),
+                ],
+              ),
+              h(
+                Button,
+                {
+                  type: "text",
+                  class: "logout-button",
+                  "aria-label": "Выйти",
+                },
+                { icon: () => h(LogoutOutlined) },
+              ),
+            ]),
+          ]),
+        ]),
+      ]);
+
+    const scenarioHelper = () => {
+      const scenarios =
+        repository.value === "main"
+          ? MAIN_REPOSITORY_SCENARIOS
+          : TEST_REPOSITORY_SCENARIOS;
+
+      return h(
+        "aside",
+        {
+          class: "scenario-helper",
+          "aria-label":
+            repository.value === "main"
+              ? "Тестовые сценарии основного репозитория"
+              : "Тестовые сценарии тестового репозитория",
+        },
+        scenarios.map((scenario) =>
+          h("div", { class: "scenario-helper-item", key: scenario.code }, [
+            h("p", { class: "scenario-description" }, [
+              h("span", scenario.description),
+              "accountTypeLabel" in scenario
+                ? h(
+                    "span",
+                    { class: "scenario-account-type" },
+                    ` ${scenario.accountTypeLabel}`,
+                  )
+                : null,
+            ]),
+            h(
+              "button",
+              {
+                type: "button",
+                class: "scenario-copy",
+                title: `Скопировать ${scenario.code}`,
+                "aria-label": `Скопировать код ${scenario.code}`,
+                onClick: () => void copyText(scenario.code),
+              },
+              [
+                h("span", { class: "scenario-code" }, scenario.code),
+                h(CopyOutlined, {
+                  class: "scenario-copy-icon",
+                  "aria-hidden": "true",
+                }),
+              ],
+            ),
+          ]),
+        ),
+      );
+    };
+
+    const searchControls = () =>
+      h("div", { class: "controls-row" }, [
+        h(
+          Input,
+          {
+            value: query.value,
+            placeholder: "Введите ID пользователя",
+            allowClear: true,
+            maxlength: 12,
+            inputmode: "numeric",
+            class: "account-search",
+            "onUpdate:value": (value: string) =>
+              (query.value = value.replace(/\D/g, "")),
+            onPressEnter: search,
+          },
+          {
+            suffix: () =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "embedded-search",
+                  "aria-label": "Найти аккаунт",
+                  onClick: search,
+                },
+                [h(SearchOutlined)],
+              ),
+          },
+        ),
+        h(
+          Radio.Group,
+          {
+            value: repository.value,
+            class: "repository-switch",
+            onChange: changeRepository,
+          },
+          {
+            default: () => [
+              h(Radio.Button, { value: "main" }, () => "Основной репозиторий"),
+              h(Radio.Button, { value: "test" }, () => "Тестовый репозиторий"),
+            ],
+          },
+        ),
+      ]);
+
+    const searchStateBody = () => {
+      if (searchState.value === "loading") {
+        return h("div", { class: "state-center" }, [
+          h(Spin),
+          h("span", { class: "state-caption" }, "Ищем аккаунт…"),
+        ]);
+      }
+      if (searchState.value === "code") {
+        return h("div", { class: "state-center code-state" }, [
+          h("div", { class: "code-state-content" }, [
+            h("h2", "Пользовательский аккаунт"),
+            h("p", "Введите код, отправленный в сообщения аккаунта на сайте"),
+            h(Input, {
+              value: code.value,
+              placeholder: "Введите код",
+              maxlength: 5,
+              inputmode: "numeric",
+              status: codeError.value ? "error" : undefined,
+              class: "confirmation-code-input",
+              "aria-label": "Код подтверждения",
+              "onUpdate:value": (value: string) => {
+                code.value = value.replace(/\D/g, "").slice(0, 5);
+                codeError.value = "";
+              },
+              onPressEnter: confirmCode,
+            }),
+            codeError.value
+              ? h(
+                  "div",
+                  { class: "code-error", role: "alert" },
+                  codeError.value,
+                )
+              : null,
+          ]),
+          h(
+            Button,
+            {
+              type: "primary",
+              class: "wide-action panel-action",
+              disabled: !/^\d{5}$/.test(code.value),
+              onClick: confirmCode,
+            },
+            () => "Подтвердить",
+          ),
+        ]);
+      }
+      if (searchState.value === "empty") {
+        return h("div", { class: "state-center start-state" }, [
+          h("img", {
+            src: "/assets/men-search.png",
+            class: "state-illustration",
+            alt: "",
+            width: 80,
+            height: 80,
+          }),
+          h("div", { class: "state-copy" }, [
+            h("h2", "Тут пока пусто"),
+            h("p", "Введите ID аккаунта в поле поиска"),
+          ]),
+        ]);
+      }
+      if (searchState.value === "eligible") {
+        return h("div", { class: "state-center eligible-state" }, [
+          h("div", { class: "eligible-content" }, [
+            h("img", {
+              src: "/assets/men-check.png",
+              class: "state-illustration",
+              alt: "",
+              width: 80,
+              height: 80,
+            }),
+            h("div", { class: "state-copy" }, [
+              h("h2", "Пользователь не найден"),
+              h(
+                "p",
+                "Аккаунт можно сделать тестовым, только если он был создан не более 3 дней назад",
+              ),
+            ]),
+          ]),
+          h(
+            Button,
+            {
+              type: "primary",
+              class: "wide-action panel-action",
+              onClick: () => {
+                code.value = "";
+                codeError.value = "";
+                searchState.value = "code";
+              },
+            },
+            () => "Сделать тестовым",
+          ),
+        ]);
+      }
+      return h("div", { class: "state-center error-state" }, [
+        h("img", {
+          src: "/assets/men-error.png",
+          class: "error-state-image",
+          alt: "",
+          width: 77,
+          height: 80,
+        }),
+        h("div", { class: "state-copy error-state-copy" }, [
+          h("h2", "По вашему запросу ничего не найдено"),
+          h(
+            "p",
+            repository.value === "test"
+              ? [
+                  "Тестовый аккаунт с указанным ID не найден.",
+                  h("br"),
+                  "Обратитесь к ответственному лицу",
+                ]
+              : [
+                  "Тестовый аккаунт с указанным ID не найден.",
+                  h("br"),
+                  "Срок регистрации превышает 3 дня или неверный ID",
+                ],
+          ),
+        ]),
+      ]);
+    };
+
+    const searchPage = () =>
+      h("section", { class: "page-card" }, [
+        h("header", { class: "page-header" }, [
+          h("h1", "Тестовые аккаунты"),
+          h(
+            Tooltip,
+            { title: "Открыть руководства" },
+            {
+              default: () =>
+                h(
+                  Button,
+                  {
+                    class: "manual-button",
+                    "aria-label": "Открыть руководства",
+                    onClick: () => (drawerOpen.value = true),
+                  },
+                  { icon: () => h(BookOutlined) },
+                ),
+            },
+          ),
+        ]),
+        h("div", { class: "content-panel" }, [
+          searchControls(),
+          h(
+            "div",
+            {
+              class: [
+                "result-panel",
+                (searchState.value === "eligible" ||
+                  searchState.value === "code") &&
+                  "result-panel-action",
+              ],
+            },
+            [searchStateBody()],
+          ),
+        ]),
+        scenarioHelper(),
+      ]);
+
+    const metric = (label: string, value: string, copy?: boolean) =>
+      h("div", { class: "profile-metric" }, [
+        h("span", label),
+        h("div", [
+          h("strong", value),
+          copy
+            ? h(
+                Button,
+                {
+                  type: "text",
+                  class: "copy-button",
+                  "aria-label": `Скопировать ${label}`,
+                  onClick: () => void copyText(value),
+                },
+                { icon: () => h(CopyOutlined) },
+              )
+            : null,
+        ]),
+      ]);
+
+    const formatAmount = (value: number) =>
+      new Intl.NumberFormat("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }).format(value);
+
+    const accountCard = (
+      id: string,
+      title: string,
+      value: number,
+      unit: string,
+      options: {
+        selected: boolean;
+        disabled?: boolean;
+        static?: boolean;
+        tooltip?: string;
+        onSelect?: () => void;
+      },
+    ) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: [
+            "account-card",
+            options.selected && "selected",
+            options.disabled && "disabled",
+            options.static && "static",
+          ],
+          disabled: options.disabled,
+          "aria-pressed": options.static ? undefined : options.selected,
+          "data-account-id": id,
+          onClick: options.static ? undefined : options.onSelect,
+        },
+        [
+          h("div", { class: "account-card-title" }, [
+            h("span", title),
+            options.disabled
+              ? h(
+                  Tooltip,
+                  {
+                    title:
+                      options.tooltip ??
+                      "Счет недоступен: срок действия бонуса истек",
+                  },
+                  { default: () => h(LockOutlined, { class: "lock-icon" }) },
+                )
+              : null,
+          ]),
+          h("div", { class: "account-card-value" }, [
+            h("strong", formatAmount(value)),
+            h("span", unit),
+          ]),
+        ],
+      );
+
+    const actionRow = (
+      model: typeof amount,
+      action: string,
+      disabled = false,
+      onApply?: (delta: number) => void,
+      onClear?: () => void,
+    ) =>
+      h("div", { class: "amount-row" }, [
+        h(InputNumber, {
+          value: model.value,
+          controls: false,
+          precision: 2,
+          placeholder: "Введите",
+          disabled,
+          class: "amount-input",
+          "onUpdate:value": (value: number | null) => (model.value = value),
+        }),
+        h(
+          Button,
+          {
+            onClick: () => {
+              onClear?.();
+              model.value = null;
+            },
+            disabled,
+          },
+          () => "Очистить",
+        ),
+        h(
+          Button,
+          {
+            type: "primary",
+            disabled: disabled || model.value === null || model.value === 0,
+            onClick: () => {
+              if (model.value === null) return;
+              onApply?.(model.value);
+              notify(
+                "success",
+                `${model.value < 0 ? "Счет уменьшен" : action}: ${Math.abs(model.value)}`,
+              );
+                model.value = null;
+            },
+          },
+          () => (model.value !== null && model.value < 0 ? "Уменьшить" : action),
+        ),
+      ]);
+
+    const block = (
+      title: string,
+      body: unknown[],
+      extra?: unknown,
+      className?: string,
+      titleTooltip?: string,
+    ) =>
+      h("section", { class: ["settings-block", className] }, [
+        h("header", { class: "block-header" }, [
+          h("div", { class: "block-title" }, [
+            h("h2", title),
+            titleTooltip ? info(titleTooltip) : null,
+          ]),
+          extra ?? null,
+        ]),
+        h("div", { class: "block-body" }, body),
+      ]);
+
+    const balanceSettings = () => {
+      const testRepository = repository.value === "test";
+      const bonusAccounts = testRepository
+        ? [
+            {
+              id: "bonus-eur",
+              title: "Бонус на первый депозит 100% и 80% на второй",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-xbet",
+              title: 'Бонус "Обыграй хбет"',
+              unit: "EUR",
+            },
+            {
+              id: "bonus-welcome",
+              title: "Приветственный пакет. Бонус №1 (100%)",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-welcome-2",
+              title: "Приветственный пакет. Бонус №2 (50%)",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-welcome-3",
+              title: "Приветственный пакет. Бонус №3",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-first-usd",
+              title: "Бонусный на 1-ый депозит",
+              unit: "USD",
+            },
+            {
+              id: "bonus-first-rub",
+              title: "Бонус на первый депозит 100%",
+              unit: "RUB",
+            },
+            {
+              id: "bonus-first-rub-2",
+              title: "Бонус на первый депозит 100%",
+              unit: "RUB",
+            },
+          ]
+        : [
+            {
+              id: "bonus-eur",
+              title: "Бонус на первый депозит 100%",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-xbet",
+              title: 'Бонус "Обыграй хбет"',
+              unit: "EUR",
+            },
+            {
+              id: "bonus-welcome",
+              title: "Приветственный пакет. Бонус №1",
+              unit: "EUR",
+            },
+            {
+              id: "bonus-locked",
+              title: "Бонус на первый депозит 100%",
+              unit: "RUB",
+              disabled: true,
+            },
+          ];
+
+      return h("div", { class: ["balance-grid", testRepository && "test-balance"] }, [
+        block(
+          "Балансовые счета",
+          [
+            h("div", { class: "account-strip" }, [
+              accountCard(
+                "balance-rub",
+                "Основной (RUB)",
+                balanceValues.value["balance-rub"],
+                "RUB",
+                {
+                  selected: selectedBalanceAccount.value === "balance-rub",
+                  onSelect: () => (selectedBalanceAccount.value = "balance-rub"),
+                },
+              ),
+              accountCard(
+                "balance-eur",
+                "Валютный (EUR)",
+                balanceValues.value["balance-eur"],
+                "EUR",
+                {
+                  selected: selectedBalanceAccount.value === "balance-eur",
+                  onSelect: () => (selectedBalanceAccount.value = "balance-eur"),
+                },
+              ),
+              accountCard(
+                "balance-usd",
+                "Валютный (USD)",
+                balanceValues.value["balance-usd"],
+                "USD",
+                {
+                  selected: selectedBalanceAccount.value === "balance-usd",
+                  onSelect: () => (selectedBalanceAccount.value = "balance-usd"),
+                },
+              ),
+            ]),
+            h("div", { class: "field-label" }, [
+              h("span", "Сумма пополнения"),
+              info(
+                "Для уменьшения баланса используйте значение со знаком «-»",
+              ),
+            ]),
+            actionRow(
+              amount,
+              "Пополнить",
+              false,
+              (delta) => {
+                const id = selectedBalanceAccount.value;
+                balanceValues.value[id] = Math.max(0, balanceValues.value[id] + delta);
+              },
+              () => {
+                balanceValues.value[selectedBalanceAccount.value] = 0;
+              },
+            ),
+          ],
+          undefined,
+          "balance-accounts-block",
+          "Выберите счёт, чтобы пополнить баланс",
+        ),
+        block(
+          "Промосчет",
+          [
+            h("div", { class: "account-strip single" }, [
+              accountCard(
+                "promo-points",
+                "Промобаллы",
+                promoValues.value["promo-points"],
+                "баллов",
+                {
+                  selected: false,
+                  static: true,
+                },
+              ),
+            ]),
+            h("div", { class: "field-label" }, [
+              h("span", "Сумма пополнения"),
+              info(
+                "Для уменьшения баланса используйте значение со знаком «-»",
+              ),
+            ]),
+            actionRow(
+              promoAmount,
+              "Пополнить",
+              false,
+              (delta) => {
+                promoValues.value["promo-points"] = Math.max(
+                  0,
+                  promoValues.value["promo-points"] + delta,
+                );
+              },
+              () => {
+                promoValues.value["promo-points"] = 0;
+              },
+            ),
+          ],
+          undefined,
+          "promo-account-block",
+        ),
+        block(
+          "Бонусные счета",
+          [
+            h(
+              "div",
+              { class: "account-strip bonus-strip" },
+              bonusAccounts.map((account) =>
+                accountCard(
+                  account.id,
+                  account.title,
+                  bonusValues.value[account.id],
+                  account.unit,
+                  {
+                    selected:
+                      !("disabled" in account && account.disabled) &&
+                      selectedBonusAccount.value === account.id,
+                    disabled:
+                      "disabled" in account ? account.disabled : undefined,
+                    tooltip: "disabled" in account && account.disabled
+                      ? "Срок жизни счета истек, действия заблокированы"
+                      : undefined,
+                    onSelect: () =>
+                      (selectedBonusAccount.value = account.id),
+                  },
+                ),
+              ),
+            ),
+          h("div", { class: "field-label" }, [
+            h("span", "Сумма пополнения"),
+            info(
+              "Для уменьшения баланса используйте значение со знаком «-»",
+            ),
+          ]),
+          actionRow(
+            bonusAmount,
+            "Пополнить",
+            false,
+            (delta) => {
+              const id = selectedBonusAccount.value;
+              bonusValues.value[id] = Math.max(0, bonusValues.value[id] + delta);
+            },
+            () => {
+              bonusValues.value[selectedBonusAccount.value] = 0;
+            },
+          ),
+          ],
+          undefined,
+          "bonus-block",
+          "Выберите счёт, чтобы пополнить баланс",
+        ),
+        testRepository
+          ? null
+          : block(
+              "Участие в акции",
+              [
+                h("div", { class: "promotion-search-form" }, [
+                  h("div", { class: "field-label" }, [
+                    h("span", "ID акции"),
+                  ]),
+                  h("div", { class: "amount-row promotion-row" }, [
+                    h(Input, {
+                      value: promotionId.value,
+                      placeholder: "Введите ID акции",
+                      "onUpdate:value": (value: string) => (promotionId.value = value),
+                    }),
+                    h(
+                      Button,
+                      {
+                        disabled: !promotionId.value,
+                        onClick: () => (promotionFound.value = true),
+                      },
+                      () => "Проверить участие",
+                    ),
+                  ]),
+                ]),
+                promotionFound.value
+                  ? h("div", { class: "promotion-found" }, [
+                      h(CheckCircleOutlined),
+                      h("span", "Акция найдена. Пользователь может участвовать"),
+                      !promotionJoined.value
+                        ? h(
+                            Button,
+                            {
+                              type: "primary",
+                              onClick: () => (promotionJoined.value = true),
+                            },
+                            () => "Подтвердить участие",
+                          )
+                        : null,
+                    ])
+                  : null,
+                h("div", { class: "promotion-ticket-form" }, [
+                  h("div", { class: "field-label" }, [
+                    h("span", "Начислить билеты для акции"),
+                  ]),
+                  h("div", { class: "amount-row promotion-row" }, [
+                    h(InputNumber, {
+                      value: tickets.value,
+                      min: 1,
+                      controls: false,
+                      disabled: !promotionJoined.value,
+                      placeholder: "Количество",
+                      "onUpdate:value": (value: number | null) => (tickets.value = value),
+                    }),
+                    h(
+                      Button,
+                      {
+                        type: "primary",
+                        disabled: !promotionJoined.value || !tickets.value,
+                        onClick: () => {
+                          notify("success", `Начислено билетов: ${tickets.value}`);
+                          tickets.value = null;
+                        },
+                      },
+                      () => "Начислить",
+                    ),
+                  ]),
+                ]),
+              ],
+              h(
+                Tag,
+                {
+                  class: "promotion-ticket-tag",
+                  color: promotionJoined.value ? "success" : "default",
+                },
+                () => `Количество билетов: ${promotionJoined.value ? 10 : 0}`,
+              ),
+              "promotion-block",
+            ),
+      ]);
+    };
+
+    const field = (
+      label: string,
+      value: string,
+      placeholder: string,
+      disabled = false,
+      onUpdate?: (value: string) => void,
+    ) =>
+      h("label", { class: "form-field" }, [
+        h("span", label),
+        h(Input, {
+          ...(onUpdate
+            ? {
+                value,
+                "onUpdate:value": onUpdate,
+              }
+            : { defaultValue: value }),
+          placeholder,
+          disabled,
+        }),
+      ]);
+
+    const generalSettings = (payment: boolean) => {
+      const testRepository = repository.value === "test";
+
+      return h("div", {
+        class: [
+          "general-grid",
+          payment
+            ? "payment-general"
+            : testRepository
+              ? "test-regular-general"
+              : "regular-general",
+          payment &&
+            (testRepository
+              ? "test-payment-general"
+              : "main-payment-general"),
+        ],
+      }, [
+        block(
+          "Персональные данные",
+          [
+            h("div", { class: "personal-grid" }, [
+              field("Фамилия", profileEditing.value ? "Сергеев" : "", "Сергеев", !profileEditing.value),
+              field("Имя", profileEditing.value ? "Анатолий" : "", "Анатолий", !profileEditing.value),
+              field("Отчество", profileEditing.value ? "Сергеевич" : "", "Сергеевич", !profileEditing.value),
+              field("Дата рождения", "", "Выберите дату", !profileEditing.value),
+              field("Тип документа", "", "Выберите", !profileEditing.value),
+              field("Место рождения", "", "Россия", !profileEditing.value),
+              field("Страна", "", "Выберите", !profileEditing.value),
+              field("Регион", "", "Выберите", !profileEditing.value),
+              field("Город", "", "Выберите", !profileEditing.value),
+              h("label", { class: "form-field full" }, [
+                h("span", "Адрес постоянной регистрации"),
+                h(Input, {
+                  value: "",
+                  placeholder: "Ул. Пушкина, дом 35, Кв. 15",
+                  disabled: !profileEditing.value,
+                }),
+              ]),
+            ]),
+          ],
+          h(
+            Button,
+            {
+              onClick: () => {
+                if (profileEditing.value) notify("success", "Персональные данные сохранены");
+                profileEditing.value = !profileEditing.value;
+              },
+            },
+            () => (profileEditing.value ? "Сохранить" : "Редактировать"),
+          ),
+          "personal-block",
+        ),
+        block("Настройка аккаунта", [
+          h("div", { class: "switch-list" }, [
+            h("label", { class: vip.value && "active-row" }, [
+              h(Switch, {
+                size: "small",
+                checked: vip.value,
+                "onUpdate:checked": (value: boolean) => (vip.value = value),
+              }),
+              h("span", "VIP-аккаунт"),
+            ]),
+            h("label", { class: "disabled-row" }, [
+              h(Switch, { size: "small", disabled: true }),
+              h("span", "Подарок за подключение всех настроек"),
+              info("Недоступно для текущего типа аккаунта"),
+            ]),
+            h("label", [
+              h(Switch, {
+                size: "small",
+                checked: twoFactor.value,
+                "onUpdate:checked": (value: boolean) => (twoFactor.value = value),
+              }),
+              h("span", "Двухфакторная аутентификация"),
+              info("Дополнительное подтверждение входа"),
+            ]),
+            payment && testRepository
+              ? null
+              : h("label", [
+                  h(Switch, {
+                    size: "small",
+                    checked: newPlaceCheck.value,
+                    "onUpdate:checked": (value: boolean) =>
+                      (newPlaceCheck.value = value),
+                  }),
+                  h("span", "Проверка «Нового места»"),
+                ]),
+            payment && testRepository
+              ? null
+              : h("label", [
+                  h(Switch, {
+                    size: "small",
+                    checked: hideGraySections.value,
+                    "onUpdate:checked": (value: boolean) =>
+                      (hideGraySections.value = value),
+                  }),
+                  h("span", "Не отображать «серые» разделы"),
+                ]),
+            payment && testRepository
+              ? null
+              : h("label", [
+                  h(Switch, {
+                    size: "small",
+                    checked: autoTester.value,
+                    "onUpdate:checked": (value: boolean) =>
+                      (autoTester.value = value),
+                  }),
+                  h("span", "Автотестерский аккаунт"),
+                ]),
+          ]),
+        ], undefined, "account-settings-block"),
+        block("Порезки", [
+          h(Checkbox.Group, {
+            value: trips.value,
+            options: [
+              { label: "Live", value: "live" },
+              { label: "Line", value: "line" },
+            ],
+            "onUpdate:value": (value: string[]) => (trips.value = value),
+          }),
+        ], undefined, "trips-block"),
+        block(
+          "Соц. сети",
+          [
+            h(
+              "div",
+              { class: "social-tags" },
+              socials.value.length
+                ? socials.value.map((social) =>
+                    h(
+                      Tag,
+                      {
+                        closable: true,
+                        onClose: () =>
+                          (socials.value = socials.value.filter(
+                            (item) => item !== social,
+                          )),
+                      },
+                      () => social,
+                    ),
+                  )
+                : [
+                    h(
+                      "span",
+                      { class: "muted" },
+                      "Социальные сети не добавлены",
+                    ),
+                  ],
+            ),
+          ],
+          undefined,
+          "social-block",
+        ),
+        block("Контакты", [
+          h("div", { class: "contact-fields" }, [
+            h("label", { class: "form-field contact-phone-field" }, [
+              h("span", ["Телефон ", h("em", "(без кода страны)")]),
+              h(Input, {
+                value: phone.value,
+                placeholder: "Введите",
+                maxlength: 10,
+                allowClear: true,
+                status: phoneError.value ? "error" : undefined,
+                "onUpdate:value": (value: string) => {
+                  phone.value = value.replace(/\D/g, "");
+                  phoneError.value =
+                    phone.value.length > 0 && phone.value.length < 6
+                      ? "Минимум - 6 цифр"
+                      : "";
+                  phoneStatus.value = phone.value ? "editing" : "empty";
+                },
+              }),
+            ]),
+            h(
+              "div",
+              { class: "contact-actions contact-phone-actions" },
+              phoneStatus.value === "editing"
+                ? [
+                    h(
+                      Button,
+                      {
+                        type: "primary",
+                        class: "contact-action-button",
+                        onClick: () => {
+                          if (phone.value.length < 6) {
+                            phoneError.value = "Минимум - 6 цифр";
+                            return;
+                          }
+                          phoneError.value = "";
+                          phoneStatus.value = "saved";
+                          notify("success", "Номер телефона сохранен");
+                        },
+                      },
+                      () => "Сохранить",
+                    ),
+                  ]
+                : phoneStatus.value === "saved" ||
+                    phoneStatus.value === "active"
+                  ? [
+                      h(
+                        Button,
+                        {
+                          type:
+                            phoneStatus.value === "saved"
+                              ? "primary"
+                              : "default",
+                          class: "contact-action-button",
+                          onClick: () => {
+                            if (phoneStatus.value === "saved") {
+                              phoneStatus.value = "active";
+                              notify(
+                                "success",
+                                "Номер телефона активирован",
+                              );
+                            } else {
+                              phoneStatus.value = "saved";
+                              notify(
+                                "success",
+                                "Номер телефона деактивирован",
+                              );
+                            }
+                          },
+                        },
+                        () =>
+                          phoneStatus.value === "active"
+                            ? "Деактивировать"
+                            : "Активировать",
+                      ),
+                      h(
+                        Button,
+                        {
+                          class: "contact-delete-button",
+                          "aria-label": "Удалить телефон",
+                          onClick: () =>
+                            (activeModal.value = "delete-phone"),
+                        },
+                        { icon: () => h(DeleteOutlined) },
+                      ),
+                    ]
+                  : [],
+            ),
+            h(
+              "div",
+              { class: "form-caption contact-phone-caption" },
+              phoneError.value ? h("span", phoneError.value) : null,
+            ),
+            h("label", { class: "form-field contact-email-field" }, [
+              h("span", "Email"),
+              h(Input, {
+                value: email.value,
+                placeholder: "Введите",
+                allowClear: true,
+                status: emailError.value ? "error" : undefined,
+                "onUpdate:value": (value: string) => {
+                  email.value = value;
+                  emailError.value =
+                    email.value && !email.value.includes("@")
+                      ? "Введите корректный email"
+                      : "";
+                  emailStatus.value = email.value ? "editing" : "empty";
+                },
+              }),
+            ]),
+            h(
+              "div",
+              { class: "contact-actions contact-email-actions" },
+              emailStatus.value === "editing"
+                ? [
+                    h(
+                      Button,
+                      {
+                        type: "primary",
+                        class: "contact-action-button",
+                        onClick: () => {
+                          if (!email.value.includes("@")) {
+                            emailError.value = "Введите корректный email";
+                            return;
+                          }
+                          emailError.value = "";
+                          emailStatus.value = "saved";
+                          notify("success", "Email сохранен");
+                        },
+                      },
+                      () => "Сохранить",
+                    ),
+                  ]
+                : emailStatus.value === "saved" ||
+                    emailStatus.value === "active"
+                  ? [
+                      h(
+                        Button,
+                        {
+                          type:
+                            emailStatus.value === "saved"
+                              ? "primary"
+                              : "default",
+                          class: "contact-action-button",
+                          onClick: () => {
+                            if (emailStatus.value === "saved") {
+                              emailStatus.value = "active";
+                              notify("success", "Email активирован");
+                            } else {
+                              emailStatus.value = "saved";
+                              notify("success", "Email деактивирован");
+                            }
+                          },
+                        },
+                        () =>
+                          emailStatus.value === "active"
+                            ? "Деактивировать"
+                            : "Активировать",
+                      ),
+                      h(
+                        Button,
+                        {
+                          class: "contact-delete-button",
+                          "aria-label": "Удалить email",
+                          onClick: () =>
+                            (activeModal.value = "delete-email"),
+                        },
+                        { icon: () => h(DeleteOutlined) },
+                      ),
+                    ]
+                  : [],
+            ),
+            h(
+              "div",
+              { class: "form-caption contact-email-caption" },
+              emailError.value ? h("span", emailError.value) : null,
+            ),
+          ]),
+        ], undefined, "contacts-block"),
+        payment || testRepository
+          ? null
+          : block(
+              "Стороннее ПО",
+              [
+                h(
+                  Radio.Group,
+                  {
+                    value: softwareMode.value,
+                    class: "software-mode-group",
+                    "onUpdate:value": (value: string) => (softwareMode.value = value),
+                  },
+                  {
+                    default: () => [
+                      h(
+                        "div",
+                        {
+                          class: [
+                            "software-option",
+                            softwareMode.value === "closed" && "selected",
+                          ],
+                          onClick: () => (softwareMode.value = "closed"),
+                        },
+                        [
+                          h(Radio, { value: "closed" }, () => "Закрыто полностью"),
+                        ],
+                      ),
+                      h(
+                        "div",
+                        {
+                          class: [
+                            "software-option",
+                            softwareMode.value === "open" && "selected",
+                          ],
+                          onClick: () => (softwareMode.value = "open"),
+                        },
+                        [
+                          h(Radio, { value: "open" }, () => "Открыто полностью"),
+                        ],
+                      ),
+                      h(
+                        "div",
+                        {
+                          class: [
+                            "software-option",
+                            "software-providers-option",
+                            softwareMode.value === "providers" && "selected",
+                          ],
+                          onClick: () => (softwareMode.value = "providers"),
+                        },
+                        [
+                          h("div", { class: "software-option-radio" }, [
+                            h(Radio, { value: "providers" }, () => "Открыто на провайдерах"),
+                          ]),
+                          h("div", { class: "software-provider-field" }, [
+                            h("span", { class: "software-provider-label" }, "Провайдеры"),
+                            h(Select, {
+                              mode: "multiple",
+                              value: providers.value,
+                              placeholder: "Выберите",
+                              class: "provider-select",
+                              disabled: softwareMode.value !== "providers",
+                              options: [
+                                "newGames",
+                                "Endorfina",
+                                "BetSolutions",
+                                "Red Tiger",
+                                "Pragmatic Play",
+                                "Nolimit City",
+                                "Hacksaw Gaming",
+                              ].map((value) => ({ label: value, value })),
+                              "onUpdate:value": (value: string[]) =>
+                                (providers.value = value),
+                            }),
+                          ]),
+                        ],
+                      ),
+                    ],
+                  },
+                ),
+              ],
+              undefined,
+              "software-block",
+            ),
+      ]);
+    };
+
+    const moneyLogColumns = [
+      { title: "Дата и время изменений", dataIndex: "date", key: "date", width: 220 },
+      { title: "Совершенная операция", dataIndex: "operation", key: "operation" },
+      { title: "Сумма", dataIndex: "amount", key: "amount", width: 100 },
+      { title: "Баланс", dataIndex: "balance", key: "balance", width: 100 },
+      { title: "Автор изменения", dataIndex: "author", key: "author", width: 180 },
+    ];
+    const moneyLogData = [
+      {
+        key: "money-1",
+        date: "02.11.2020 15:00",
+        operation: "Принудительное списание со счета",
+        amount: "1",
+        balance: "0",
+        author: "yarmolovich.a",
+      },
+      {
+        key: "money-2",
+        date: "02.11.2020 12:00",
+        operation: "Зачисление свободных средств",
+        amount: "1",
+        balance: "1",
+        author: "651654",
+      },
+    ];
+    const actionLogColumns = [
+      { title: "ID", dataIndex: "id", key: "id", width: 90 },
+      { title: "Дата и время изменений", dataIndex: "date", key: "date", width: 220 },
+      { title: "Автор изменения", dataIndex: "author", key: "author", width: 260 },
+      { title: "Действия", dataIndex: "action", key: "action" },
+    ];
+    const actionLogData = [
+      {
+        key: "action-1",
+        id: "3456",
+        date: "02.11.2020 15:00",
+        author: "lichinina.k",
+        action: "Внесены изменения на тестовом аккаунте: Новый класс: Совсем новый",
+      },
+      {
+        key: "action-2",
+        id: "12378",
+        date: "02.11.2020 12:00",
+        author: "lichinina.k",
+        action: "Внесены изменения на тестовом аккаунте: Новый класс: VIP",
+      },
+    ];
+    const loginLogColumns = [
+      { title: "Дата и время входа", dataIndex: "date", key: "date", width: 220 },
+      { title: "Автор изменения", dataIndex: "author", key: "author" },
+    ];
+    const loginLogData = [
+      { key: "login-1", date: "02.11.2020 15:00", author: "yarmolovich.a" },
+      { key: "login-2", date: "02.11.2020 12:00", author: "yarmolovich.a" },
+    ];
+
+    const activeLogTable = computed(() => {
+      if (activeLog.value === "actions") {
+        return { columns: actionLogColumns, data: actionLogData };
+      }
+      if (activeLog.value === "login") {
+        return { columns: loginLogColumns, data: loginLogData };
+      }
+      return { columns: moneyLogColumns, data: moneyLogData };
+    });
+
+    const logsToolbar = () =>
+      h("div", { class: "logs-toolbar" }, [
+        h("span", "История:"),
+        h(
+          Radio.Group,
+          {
+            value: activeLog.value,
+            "onUpdate:value": (value: string) => (activeLog.value = value),
+          },
+          {
+            default: () => [
+              h(Radio.Button, { value: "money" }, () => "Движения средств"),
+              h(Radio.Button, { value: "actions" }, () => "Действия"),
+              h(Radio.Button, { value: "login" }, () => "Входов в аккаунт"),
+            ],
+          },
+        ),
+        h(DatePicker.RangePicker, {
+          class: "log-date",
+          placeholder: ["Дата от", "Дата до"],
+        }),
+      ]);
+
+    const logs = () =>
+      h("div", { class: "logs-view" }, [
+        activeLog.value === "money"
+          ? h(Alert, {
+              type: "info",
+              showIcon: true,
+              closable: true,
+              class: "logs-notice",
+              message:
+                'История изменений для «Движения средств» доступна только за 7 дней от текущей даты',
+            })
+          : null,
+        h(Table, {
+          class: "logs-table",
+          columns: activeLogTable.value.columns,
+          dataSource: activeLogTable.value.data,
+          pagination: false,
+          size: "small",
+          rowKey: "key",
+        }),
+      ]);
+
+    const openTemplateModal = (template?: MessageTemplate) => {
+      editingTemplateId.value = template?.id ?? null;
+      templateTitle.value = template?.title ?? "";
+      templateText.value = template?.text ?? "";
+      activeModal.value = "template";
+    };
+
+    const templates = () =>
+      h("div", { class: "templates-view" }, [
+        h(
+          "div",
+          { class: "template-list" },
+          messageTemplates.value.map((template) => {
+            const expanded = openTemplates.value.includes(template.id);
+            return h("article", {
+              key: template.id,
+              class: ["template-row", expanded && "expanded"],
+            }, [
+              h("header", { class: "template-row-header" }, [
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "template-toggle",
+                    "aria-expanded": expanded,
+                    onClick: () => {
+                      openTemplates.value = expanded
+                        ? openTemplates.value.filter((item) => item !== template.id)
+                        : [...openTemplates.value, template.id];
+                    },
+                  },
+                  [
+                    h("span", { class: "template-caret-shell" }, [
+                      h(CaretDownFilled, {
+                        class: ["template-caret", !expanded && "collapsed"],
+                      }),
+                    ]),
+                    h("strong", template.title),
+                  ],
+                ),
+                h("div", { class: "template-row-actions" }, [
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "template-action-button",
+                      "aria-label": `Редактировать ${template.title}`,
+                      onClick: () => openTemplateModal(template),
+                    },
+                    [h(EditOutlined)],
+                  ),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "template-action-button",
+                      "aria-label": `Удалить ${template.title}`,
+                      onClick: () => {
+                        messageTemplates.value = messageTemplates.value.filter(
+                          (item) => item.id !== template.id,
+                        );
+                        openTemplates.value = openTemplates.value.filter(
+                          (item) => item !== template.id,
+                        );
+                        notify("success", `Шаблон ${template.title} удален`);
+                      },
+                    },
+                    [h(DeleteOutlined)],
+                  ),
+                ]),
+              ]),
+              expanded
+                ? [
+                    h("div", { class: "template-divider" }),
+                    h("p", template.text),
+                  ]
+                : null,
+            ]);
+          }),
+        ),
+      ]);
+
+    const profilePage = () => {
+      const payment = accountType.value === "payment";
+      const testRepository = repository.value === "test";
+      const tabs = payment
+        ? [
+            { key: "general", label: "Общие настройки", body: () => generalSettings(true) },
+            { key: "logs", label: "Логи", body: logs },
+            ...(testRepository
+              ? []
+              : [{ key: "templates", label: "Шаблоны сообщений", body: templates }]),
+          ]
+        : [
+            { key: "balance", label: "Настройки баланса", body: balanceSettings },
+            { key: "general", label: "Общие настройки", body: () => generalSettings(false) },
+            { key: "logs", label: "Логи", body: logs },
+            ...(testRepository
+              ? []
+              : [{ key: "templates", label: "Шаблоны сообщений", body: templates }]),
+          ];
+      return h("section", { class: "profile-page" }, [
+        h("header", { class: "profile-title" }, [
+          h(
+            Button,
+            {
+              type: "text",
+              class: "back-button",
+              "aria-label": "Назад к поиску",
+              onClick: resetSearch,
+            },
+            { icon: () => h(ArrowLeftOutlined) },
+          ),
+          h("h1", "Тестовый аккаунт"),
+          h(Tag, () =>
+            repository.value === "main"
+              ? "Основной репозиторий"
+              : "Тестовый репозиторий",
+          ),
+        ]),
+        h("div", { class: "profile-summary" }, [
+          metric("ID пользователя:", query.value || "12345", true),
+          metric("Регистрация:", "01.01.2026 12:34"),
+          metric("Реф:", "RefName"),
+          metric(payment ? "Вэнс:" : "Винс:", "iOS"),
+          metric("Тип аккаунта:", payment ? "Платежный тестовый" : "Обычный тестовый"),
+          metric("Промокод btag:", "d_4164m_250824c_bw_QqJA6U...", true),
+          repository.value === "main"
+            ? h(
+                Button,
+                {
+                  type: "primary",
+                  onClick: () => (activeModal.value = "message"),
+                },
+                () => "Отправить сообщение",
+              )
+            : null,
+        ]),
+        h(
+          Tabs,
+          {
+            activeKey: activeTab.value,
+            class: "profile-tabs",
+            onChange: (value: string) => (activeTab.value = value),
+          },
+          {
+            default: () =>
+              tabs.map((tab) =>
+                h(
+                  Tabs.TabPane,
+                  { key: tab.key, tab: tab.label },
+                  { default: tab.body },
+                ),
+              ),
+            rightExtra:
+              activeTab.value === "templates"
+                ? () =>
+                    h(
+                      Button,
+                      {
+                        type: "primary",
+                        onClick: () => openTemplateModal(),
+                      },
+                      () => "Создать шаблон",
+                    )
+                : activeTab.value === "logs"
+                  ? logsToolbar
+                  : undefined,
+          },
+        ),
+      ]);
+    };
+
+    const messageModal = () =>
+      h(
+        Modal,
+        {
+          open: activeModal.value === "message",
+          title: "Отправить сообщение",
+          width: 600,
+          centered: true,
+          footer: null,
+          destroyOnClose: true,
+          onCancel: () => {
+            activeModal.value = null;
+            selectedTemplate.value = undefined;
+            messageTitle.value = "";
+            messageText.value = "";
+          },
+        },
+        {
+          default: () =>
+            h("div", { class: "modal-form" }, [
+              h("label", { class: "form-field" }, [
+                h("span", "Шаблон"),
+                h(Select, {
+                  value: selectedTemplate.value,
+                  placeholder: "Выберите",
+                  allowClear: true,
+                  options: messageTemplates.value.map((template) => ({
+                    label: template.title,
+                    value: template.id,
+                  })),
+                  "onUpdate:value": (value: string) => {
+                    selectedTemplate.value = value;
+                    if (value) {
+                      const template = messageTemplates.value.find(
+                        (item) => item.id === value,
+                      );
+                      messageTitle.value = template?.title ?? "";
+                      messageText.value = template?.text ?? "";
+                    }
+                  },
+                }),
+              ]),
+              h("label", { class: "form-field" }, [
+                h("span", ["Заголовок сообщения", h("b", " *")]),
+                h(Input, {
+                  value: messageTitle.value,
+                  maxlength: 255,
+                  showCount: true,
+                  placeholder: "Введите заголовок",
+                  "onUpdate:value": (value: string) => (messageTitle.value = value),
+                }),
+              ]),
+              h("label", { class: "form-field" }, [
+                h("span", ["Текст сообщения", h("b", " *")]),
+                h(Input.TextArea, {
+                  value: messageText.value,
+                  rows: 4,
+                  placeholder: "Введите",
+                  "onUpdate:value": (value: string) => (messageText.value = value),
+                }),
+              ]),
+              h("div", { class: "modal-actions" }, [
+                h(Button, { onClick: () => (activeModal.value = null) }, () => "Отменить"),
+                h(
+                  Button,
+                  {
+                    type: "primary",
+                    disabled: !messageTitle.value || !messageText.value,
+                    onClick: () => {
+                      activeModal.value = null;
+                      notify("success", "Сообщение отправлено");
+                    },
+                  },
+                  () => "Отправить",
+                ),
+              ]),
+            ]),
+        },
+      );
+
+    const templateModal = () =>
+      h(
+        Modal,
+        {
+          open: activeModal.value === "template",
+          title: editingTemplateId.value
+            ? "Редактировать шаблон"
+            : "Создать шаблон",
+          width: 600,
+          centered: true,
+          footer: null,
+          onCancel: () => {
+            activeModal.value = null;
+            editingTemplateId.value = null;
+          },
+        },
+        {
+          default: () =>
+            h("div", { class: "modal-form template-modal-form" }, [
+              h("label", { class: "form-field required-field" }, [
+                h("span", "Заголовок сообщения"),
+                h(Input, {
+                  value: templateTitle.value,
+                  maxlength: 255,
+                  showCount: true,
+                  placeholder: "Введите заголовок",
+                  "onUpdate:value": (value: string) =>
+                    (templateTitle.value = value),
+                }),
+              ]),
+              h("label", { class: "form-field required-field" }, [
+                h("span", "Текст сообщения"),
+                h(Input.TextArea, {
+                  value: templateText.value,
+                  rows: 3,
+                  placeholder: "Введите текст",
+                  "onUpdate:value": (value: string) => (templateText.value = value),
+                }),
+              ]),
+              h("div", { class: "modal-actions" }, [
+                h(Button, { onClick: () => (activeModal.value = null) }, () => "Отменить"),
+                h(
+                  Button,
+                  {
+                    type: "primary",
+                    disabled:
+                      !templateTitle.value.trim() ||
+                      !templateText.value.trim(),
+                    onClick: () => {
+                      const title = templateTitle.value.trim();
+                      const text = templateText.value.trim();
+
+                      if (editingTemplateId.value) {
+                        messageTemplates.value = messageTemplates.value.map(
+                          (template) =>
+                            template.id === editingTemplateId.value
+                              ? { ...template, title, text }
+                              : template,
+                        );
+                        notify("success", "Шаблон обновлен");
+                      } else {
+                        const id = `template-${nextTemplateId.value}`;
+                        nextTemplateId.value += 1;
+                        messageTemplates.value = [
+                          ...messageTemplates.value,
+                          { id, title, text },
+                        ];
+                        openTemplates.value = [...openTemplates.value, id];
+                        notify("success", "Шаблон создан");
+                      }
+
+                      activeModal.value = null;
+                      editingTemplateId.value = null;
+                    },
+                  },
+                  () => (editingTemplateId.value ? "Сохранить" : "Создать"),
+                ),
+              ]),
+            ]),
+        },
+      );
+
+    const deleteModal = (type: "phone" | "email") =>
+      h(
+        Modal,
+        {
+          open: activeModal.value === `delete-${type}`,
+          title: type === "phone" ? "Удалить телефон?" : "Удалить email?",
+          width: 400,
+          centered: true,
+          closable: false,
+          maskClosable: false,
+          footer: null,
+          onCancel: () => (activeModal.value = null),
+        },
+        {
+          default: () =>
+            h("div", { class: "confirm-modal" }, [
+              h(
+                "p",
+                type === "phone"
+                  ? "Номер телефона будет удален из аккаунта."
+                  : "Email будет удален из аккаунта.",
+              ),
+              h("div", { class: "modal-actions" }, [
+                h(Button, { onClick: () => (activeModal.value = null) }, () => "Отменить"),
+                h(
+                  Button,
+                  {
+                    danger: true,
+                    type: "primary",
+                    onClick: () => {
+                      if (type === "phone") {
+                        phone.value = "";
+                        phoneError.value = "";
+                        phoneStatus.value = "empty";
+                      } else {
+                        email.value = "";
+                        emailError.value = "";
+                        emailStatus.value = "empty";
+                      }
+                      activeModal.value = null;
+                      notify("success", type === "phone" ? "Номер удален" : "Email удален");
+                    },
+                  },
+                  () => "Удалить",
+                ),
+              ]),
+            ]),
+        },
+      );
+
+    const guideDrawer = () =>
+      h(
+        Drawer,
+        {
+          open: drawerOpen.value,
+          width: 866,
+          title: "Руководства",
+          placement: "right",
+          class: "guide-drawer",
+          closable: false,
+          "onUpdate:open": (value: boolean) => (drawerOpen.value = value),
+          extra: h("div", { class: "guide-extra" }, [
+            h(
+              Input,
+              {
+                value: guideQuery.value,
+                placeholder: "Поиск",
+                allowClear: true,
+                class: "guide-search",
+                "onUpdate:value": (value: string) => (guideQuery.value = value),
+              },
+              { suffix: () => h(SearchOutlined) },
+            ),
+            h(
+              Button,
+              {
+                type: "text",
+                class: "guide-close",
+                "aria-label": "Закрыть руководства",
+                onClick: () => (drawerOpen.value = false),
+              },
+              { icon: () => h(CloseOutlined) },
+            ),
+          ]),
+        },
+        {
+          default: () =>
+            h(
+              "div",
+              { class: "guide-list" },
+              filteredGuides.value.length
+                ? filteredGuides.value.map((item, index) =>
+                    h("article", { class: "guide-card", tabindex: 0 }, [
+                      h("strong", { class: index === 0 ? "guide-link" : "" }, item.title),
+                      h("p", item.text),
+                    ]),
+                  )
+                : [h(Empty, { description: "Ничего не найдено" })],
+            ),
+        },
+      );
+
+    return () =>
+      h(
+        ConfigProvider,
+        {
+          theme: {
+            token: {
+              colorPrimary: "#1677ff",
+              colorText: "#1f1f20",
+              colorBorder: "#d9d9d9",
+              colorBgLayout: "#f5f5f5",
+              borderRadius: 6,
+              controlHeight: 32,
+              fontFamily: "Inter, Arial, sans-serif",
+            },
+            components: {
+              Button: { paddingInline: 15, onlyIconSize: 16 },
+              Notification: { width: 384 },
+              Drawer: { padding: 24 },
+            },
+          },
+        },
+        {
+          default: () =>
+            h("div", { class: "b2b-shell" }, [
+              sidebar(),
+              h("main", { class: "main-surface" }, [
+                accountType.value ? profilePage() : searchPage(),
+              ]),
+              guideDrawer(),
+              messageModal(),
+              templateModal(),
+              deleteModal("phone"),
+              deleteModal("email"),
+            ]),
+        },
+      );
+  },
+});
+
+export function mountB2BAdmin(element: HTMLElement) {
+  const app = createApp(B2BAdmin);
+  app.mount(element);
+  return () => app.unmount();
+}
